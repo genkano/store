@@ -28,6 +28,11 @@ class Rules(unittest.TestCase):
             with self.subTest(field=field, wrong=wrong), self.assertRaises(store.Refused):
                 store.read_listing(json.dumps(listing(**{field: wrong})))
 
+    def test_a_recovered_catalog_only_offers_published_programs(self):
+        catalog = {"extensions": [{"manifest": {"id": "lampes", "version": "1.2.0"}}]}
+        self.assertTrue(store.complete(catalog, {"lampes-1.2.0.wasm", "autre-1.0.0.wasm"}))
+        self.assertFalse(store.complete(catalog, {"lampes-1.1.0.wasm"}))
+
     def test_a_request_changes_one_thing(self):
         self.assertEqual(store.what_changes([("extensions/a.json", "added")]), ("extension", "a"))
         self.assertEqual(store.what_changes([("extensions/a.json", "removed")]), ("withdrawal", "a"))

@@ -325,10 +325,37 @@ def number_of(listing):
 
 def published(folder):
     """Le catalogue publié. Seule une publication absente donne un magasin vide."""
-    if api("releases/tags/catalog", missing=True) is None:
+    release = api("releases/tags/catalog", missing=True)
+    if release is None:
         return {"extensions": []}
+    files = {file["name"] for file in pages(f"releases/{release['id']}/assets")}
+    if "catalog.json" not in files:
+        return recovered(files, folder)
     subprocess.run(["gh", "release", "download", "catalog", "--pattern", "catalog.json", "--dir", folder], check=True)
     return json.loads(Path(folder, "catalog.json").read_text())
+
+
+def complete(catalog, files):
+    """Chaque programme annoncé par ce catalogue est bien publié."""
+    offers = [offer["manifest"] for offer in catalog["extensions"]]
+    return all(f"{offer['id']}-{offer['version']}.wasm" in files for offer in offers)
+
+
+def recovered(files, folder):
+    """Le catalogue effacé par une publication interrompue, repris du dernier lancement qui l'avait préparé."""
+    runs = api("actions/workflows/publish.yml/runs?branch=main&per_page=20")["workflow_runs"]
+    for run in runs:
+        if run["event"] not in ("push", "workflow_dispatch"):
+            continue
+        place = Path(folder, str(run["id"]))
+        command = ["gh", "run", "download", str(run["id"]), "--name", "magasin", "--dir", place]
+        if subprocess.run(command, capture_output=True, check=False).returncode != 0:
+            continue
+        catalog = json.loads((place / "catalog.json").read_text())
+        if complete(catalog, files):
+            print(f"::warning::catalogue absent, repris du lancement {run['id']}")
+            return catalog
+    raise RuntimeError("le catalogue publié a disparu, et aucun lancement récent ne l'a gardé")
 
 
 def latest_offer(catalog, name):

@@ -20,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      # Retrouver le catalogue d'un lancement interrompu.
+      actions: read
       contents: read
     outputs:
       id: ${{ steps.choisir.outputs.id }}
@@ -34,6 +36,7 @@ jobs:
       - id: choisir
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: python3 tools/store.py next
 
   compiler:
@@ -86,8 +89,20 @@ jobs:
               gh release create catalog --target "$GITHUB_SHA" --title "Catalogue" \
                   --notes "Les extensions que Genkano installe depuis son magasin."
           fi
+          # Remplacer un fichier l'efface d'abord : une panne de GitHub à cet instant
+          # laisserait le magasin sans catalogue. D'où plusieurs essais.
+          upload() {
+              for wait in 5 15 30 60 0; do
+                  if gh release upload catalog --clobber "$1"; then return 0; fi
+                  sleep "$wait"
+              done
+              echo "::error::$1 n'est pas publié : relancer « Publier », qui reprendra le catalogue de ce lancement"
+              return 1
+          }
           # Le catalogue en dernier : il n'annonce que des programmes déjà là.
-          find magasin -name '*.wasm' -exec gh release upload catalog --clobber {} +
-          gh release upload catalog --clobber magasin/catalog.json
+          for program in magasin/*.wasm; do
+              if [ -e "$program" ]; then upload "$program"; fi
+          done
+          upload magasin/catalog.json
           # La suivante, s'il en reste une.
           [ -z "$ID" ] || gh workflow run publish.yml --ref main
