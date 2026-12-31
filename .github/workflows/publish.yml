@@ -1,7 +1,7 @@
 name: Publier
 
 # Compare les fiches de `main` au catalogue publié, et publie une extension par
-# lancement. Tant que la variable STORE_OPEN ne vaut pas « true », rien n'est publié.
+# lancement.
 on:
   workflow_dispatch:
   push:
@@ -81,8 +81,7 @@ jobs:
         with:
           name: magasin
           path: magasin
-      - if: vars.STORE_OPEN == 'true'
-        run: |
+      - run: |
           if ! gh release view catalog >/dev/null 2>&1; then
               gh release create catalog --target "$GITHUB_SHA" --title "Catalogue" \
                   --notes "Les extensions que Genkano installe depuis son magasin."

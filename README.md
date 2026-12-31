@@ -2,7 +2,7 @@
 
 Les extensions que [Genkano](https://github.com/Genkano/genkano) propose dans son écran « Magasin ». Ce dépôt ne contient pas leur code : seulement une fiche par extension, les règles et les contrôles.
 
-Le magasin n'est pas encore ouvert. Il attend au moins trois relecteurs, et n'accepte pour l'instant que les extensions officielles.
+Le magasin ne contient pour l'instant que les extensions officielles. Il s'ouvrira aux autres auteurs quand il aura au moins trois relecteurs.
 
 ## Proposer une extension
 
@@ -83,16 +83,14 @@ Les relecteurs sont dans `reviewers.json`. Ils utilisent la double authentificat
 - `check.yml` contrôle une demande. Il vient toujours de `main` : une demande ne peut pas changer ses propres contrôles.
 - `build.yml` compile le programme sur une machine à part, sans secret ni droit d'écrire. Le résultat est vérifié ailleurs.
 - `decide.yml` compte les accords, écrit l'état `Relecture`, et fusionne.
-- `publish.yml` compile de nouveau depuis `main`, puis publie le programme et `catalog.json` dans la publication `catalog`. Il ne publie rien tant que la variable `STORE_OPEN` ne vaut pas `true`.
+- `publish.yml` compile de nouveau depuis `main`, puis publie le programme et `catalog.json` dans la publication `catalog`.
 - `tools/store.py` contient toutes les règles, `tools/genkano-version` la version de Genkano qui charge les extensions.
 
 Essayer les règles : `cd tools && python3 -m unittest`.
 
 ## Réglages du dépôt
 
-À faire par un administrateur avant l'ouverture :
+À faire par un administrateur avant d'accepter d'autres auteurs :
 
-1. rendre le dépôt public ;
-2. protéger `main` : demande obligatoire, états `Contrôles` et `Relecture` obligatoires, pas de poussée forcée ;
-3. ne donner le droit d'écrire à personne d'autre ;
-4. créer la variable d'Actions `STORE_OPEN` avec `true`.
+1. protéger `main` : demande obligatoire, états `Contrôles` et `Relecture` obligatoires, pas de poussée forcée ;
+2. ne donner le droit d'écrire à personne d'autre.
