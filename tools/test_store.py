@@ -59,9 +59,15 @@ class Rules(unittest.TestCase):
         for right, value in [
             ("read", ["occupancy"]), ("control", ["lock"]), ("network", ["https://a.example"]), ("mqtt", ["a/#"]),
             ("place", True), ("matter", True), ("esphome", True), ("automation", True),
+            ("local", {"service": "_a._tcp", "ports": [80]}), ("later", True),
         ]:  # fmt: skip
             asked = {right: value}
             self.assertEqual(len(why(LISTING, LISTING, asked, asked, "ana")), 1, right)
+
+    def test_a_wider_local_access_is_a_new_permission(self):
+        local = lambda *ports: {"local": {"service": "_a._tcp", "ports": list(ports)}}
+        reasons = store.why_sensitive(LISTING, LISTING, local(80, 81), local(80), "ana")
+        self.assertTrue(reasons[0].startswith("nouvelle permission : local"))
 
     def test_who_agreed(self):
         team = ["Lea", "max", "ana"]

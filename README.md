@@ -52,7 +52,7 @@ Est sensible :
 
 - une première version, un changement d'auteur ou de dépôt, une demande faite par quelqu'un d'autre ;
 - toute nouvelle permission ;
-- ce qui touche aux serrures, à la présence, à l'endroit de la maison, au réseau, au courtier MQTT, au serveur Matter, aux appareils ESPHome ou à l'exécution des automatisations.
+- ce qui touche aux serrures, à la présence, à l'endroit de la maison, au réseau, au courtier MQTT, au serveur Matter, aux appareils ESPHome, aux appareils du réseau de la maison ou à l'exécution des automatisations.
 
 Un relecteur ne relit ni sa propre demande, ni une extension qu'il maintient. Son accord vaut pour un seul commit : une demande qui change est à relire. Un refus bloque la demande tant qu'il n'est pas levé.
 

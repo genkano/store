@@ -34,7 +34,10 @@ SENSITIVE_RIGHTS = {
     "matter": "le serveur Matter",
     "esphome": "les appareils ESPHome",
     "automation": "l'exécution des automatisations",
+    "local": "des appareils du réseau de la maison",
 }
+# Tout autre droit, donné par une version de Genkano plus récente que ce fichier, est sensible.
+ORDINARY_RIGHTS = {"read", "control", "history", "provide"}
 
 
 class Refused(Exception):
@@ -95,6 +98,8 @@ def asked(permissions):
             yield right, None
         elif isinstance(value, list):
             yield from ((right, item) for item in value)
+        elif value:
+            yield right, json.dumps(value, ensure_ascii=False, sort_keys=True)
 
 
 def why_sensitive(listing, base, permissions, published, author):
@@ -114,7 +119,8 @@ def why_sensitive(listing, base, permissions, published, author):
             reasons.append("changement d'auteur ou de dépôt")
         if author.lower() not in lower(base["maintainers"]):
             reasons.append(f"demande de {author}, qui ne maintient pas l'extension")
-    touched = {SENSITIVE_RIGHTS[right] for right, _ in asked(permissions) if right in SENSITIVE_RIGHTS}
+    unusual = {right for right, _ in asked(permissions)} - ORDINARY_RIGHTS
+    touched = {SENSITIVE_RIGHTS.get(right, f"« {right} »") for right in unusual}
     touched |= {SENSITIVE_VALUES[value] for _, value in asked(permissions) if value in SENSITIVE_VALUES}
     if touched:
         reasons.append("touche à " + ", ".join(sorted(touched)))
