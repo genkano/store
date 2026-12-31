@@ -1,7 +1,7 @@
 {
   "repository": "Genkano/genkano",
   "path": "extensions/window-heating",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "commit": "bded9829fe33227e2bbda50f2716cec0e02e2869",
   "maintainers": [
     "vtalbot"
