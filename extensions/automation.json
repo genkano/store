@@ -1,8 +1,8 @@
 {
   "repository": "Genkano/genkano",
   "path": "extensions/automation",
-  "version": "0.1.1",
-  "commit": "bded9829fe33227e2bbda50f2716cec0e02e2869",
+  "version": "0.1.2",
+  "commit": "eca3e3185dd2452b7b734b226ab1770d566e8aed",
   "maintainers": [
     "vtalbot"
   ]
