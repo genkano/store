@@ -1,0 +1,94 @@
+name: Publier
+
+# Compare les fiches de `main` au catalogue publié, et publie une extension par
+# lancement. Tant que la variable STORE_OPEN ne vaut pas « true », rien n'est publié.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['extensions/**']
+
+permissions: {}
+
+# Deux publications à la fois perdraient une version du catalogue.
+concurrency:
+  group: publier
+
+jobs:
+  choisir:
+    name: Choisir
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      id: ${{ steps.choisir.outputs.id }}
+      repository: ${{ steps.choisir.outputs.repository }}
+      path: ${{ steps.choisir.outputs.path }}
+      commit: ${{ steps.choisir.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - id: choisir
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/store.py next
+
+  compiler:
+    name: Extension
+    needs: choisir
+    if: needs.choisir.outputs.id != ''
+    permissions: {}
+    uses: ./.github/workflows/build.yml
+    with:
+      repository: ${{ needs.choisir.outputs.repository }}
+      path: ${{ needs.choisir.outputs.path }}
+      commit: ${{ needs.choisir.outputs.commit }}
+
+  publier:
+    name: Publier
+    needs: [choisir, compiler]
+    if: ${{ !cancelled() && needs.choisir.result == 'success' && needs.compiler.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ID: ${{ needs.choisir.outputs.id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        if: env.ID != ''
+        with:
+          name: programme
+          path: programme
+      - if: env.ID != ''
+        run: sh tools/install.sh
+      - env:
+          GIT_TERMINAL_PROMPT: 0
+        run: python3 tools/store.py publish "$ID" programme magasin
+      - uses: actions/upload-artifact@v7
+        with:
+          name: magasin
+          path: magasin
+      - if: vars.STORE_OPEN == 'true'
+        run: |
+          if ! gh release view catalog >/dev/null 2>&1; then
+              gh release create catalog --target "$GITHUB_SHA" --title "Catalogue" \
+                  --notes "Les extensions que Genkano installe depuis son magasin."
+          fi
+          # Le catalogue en dernier : il n'annonce que des programmes déjà là.
+          find magasin -name '*.wasm' -exec gh release upload catalog --clobber {} +
+          gh release upload catalog --clobber magasin/catalog.json
+          # La suivante, s'il en reste une.
+          [ -z "$ID" ] || gh workflow run publish.yml --ref main

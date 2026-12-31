@@ -1,0 +1,33 @@
+name: Décider
+
+# Compte les accords des relecteurs et fusionne les demandes qui les ont tous.
+on:
+  workflow_call:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Avis]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: decider
+
+jobs:
+  decider:
+    name: Compter les accords
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/store.py decide

@@ -1,0 +1,89 @@
+name: Contrôles
+
+# « pull_request_target » prend ce fichier et les outils dans `main`, jamais dans
+# la demande. La demande n'est que lue, et son programme compilé à part.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: controles-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lire:
+    name: Lire la demande
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    outputs:
+      kind: ${{ steps.lire.outputs.kind }}
+      head: ${{ steps.lire.outputs.head }}
+      repository: ${{ steps.lire.outputs.repository }}
+      path: ${{ steps.lire.outputs.path }}
+      commit: ${{ steps.lire.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - id: lire
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: python3 tools/store.py read "$NUMBER"
+
+  compiler:
+    name: Extension
+    needs: lire
+    if: needs.lire.outputs.kind == 'extension'
+    permissions: {}
+    uses: ./.github/workflows/build.yml
+    with:
+      repository: ${{ needs.lire.outputs.repository }}
+      path: ${{ needs.lire.outputs.path }}
+      commit: ${{ needs.lire.outputs.commit }}
+
+  juger:
+    name: Juger
+    needs: [lire, compiler]
+    if: ${{ !cancelled() && needs.lire.result == 'success' && needs.compiler.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        if: needs.lire.outputs.kind == 'extension'
+        with:
+          name: programme
+          path: programme
+      - if: needs.lire.outputs.kind == 'extension'
+        run: sh tools/install.sh
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GIT_TERMINAL_PROMPT: 0
+          NUMBER: ${{ github.event.pull_request.number }}
+          HEAD: ${{ needs.lire.outputs.head }}
+        run: python3 tools/store.py judge "$NUMBER" "$HEAD" programme
+
+  decider:
+    name: Décider
+    needs: juger
+    if: ${{ !cancelled() && needs.juger.result == 'success' }}
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: read
+      statuses: write
+    uses: ./.github/workflows/decide.yml

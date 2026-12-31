@@ -1,0 +1,16 @@
+name: Avis
+
+# Ne fait rien : la fin de ce workflow lance « Décider », qui vient toujours de `main`.
+on:
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions: {}
+
+jobs:
+  avis:
+    name: Avis reçu
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "Avis reçu"

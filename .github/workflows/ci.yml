@@ -1,0 +1,18 @@
+name: Outils
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  essais:
+    name: Essais des règles
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: cd tools && python3 -m unittest
+      - run: shellcheck -s sh tools/install.sh

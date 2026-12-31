@@ -1,0 +1,40 @@
+name: Compiler
+
+# Compile le programme d'un inconnu : aucun secret, aucun droit d'écrire, aucun
+# cache partagé. La machine est jetée ensuite, et son résultat n'est jamais cru.
+on:
+  workflow_call:
+    inputs:
+      repository: { type: string, required: true }
+      path: { type: string, required: true }
+      commit: { type: string, required: true }
+
+permissions: {}
+
+jobs:
+  compiler:
+    name: Compiler
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      REPOSITORY: ${{ inputs.repository }}
+      SOURCE_PATH: ${{ inputs.path }}
+      COMMIT: ${{ inputs.commit }}
+      GIT_TERMINAL_PROMPT: 0
+      CARGO_TARGET_DIR: /tmp/target
+    steps:
+      - run: rustup toolchain install stable --profile minimal --target wasm32-wasip2 && rustup default stable
+      - run: |
+          git init --quiet source
+          git -C source fetch --quiet --depth 1 "https://github.com/$REPOSITORY" "$COMMIT"
+          git -C source checkout --quiet FETCH_HEAD
+          cd "source/$SOURCE_PATH"
+          cargo build --release --locked --target wasm32-wasip2
+          mkdir /tmp/programme
+          cp /tmp/target/wasm32-wasip2/release/*.wasm /tmp/programme/
+          test "$(ls /tmp/programme | wc -l)" = 1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: programme
+          path: /tmp/programme
+          if-no-files-found: error
