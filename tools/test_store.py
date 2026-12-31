@@ -77,6 +77,19 @@ class Rules(unittest.TestCase):
         self.assertEqual([wanted(kind, "eve") for kind in ("simple", "withdrawal", "sensitive", "rules", "?")], [0, 1, 2, 2, 2])
         self.assertEqual([wanted("withdrawal", author) for author in ("Lea", "ana")], [0, 0])
 
+    def test_a_withdrawn_program_is_stopped_until_accepted_again(self):
+        offer = lambda name, program: {"manifest": {"id": name, "version": "1.0.0"}, "sha256": program}
+        catalog = {"extensions": [offer("a", "a2"), offer("b", "b1")], "programs": {"a": ["a1", "a2"], "b": ["b1"]}}
+        store.withdraw(catalog, {"b"})
+        self.assertEqual([o["sha256"] for o in catalog["extensions"]], ["b1"])
+        self.assertEqual((catalog["withdrawn"], catalog["programs"]), (["a1", "a2"], {"b": ["b1"]}))
+        store.withdraw(catalog, {"a", "b"})
+        store.record(catalog, "a", offer("a", "a2"))
+        self.assertEqual((catalog["withdrawn"], catalog["programs"]["a"]), (["a1"], ["a2"]))
+        empty = {"extensions": []}
+        store.withdraw(empty, set())
+        self.assertEqual(empty, {"extensions": [], "withdrawn": [], "programs": {}})
+
     def test_badges(self):
         self.assertEqual(store.badge(listing(repository="Genkano/genkano"), set()), "official")
         self.assertEqual(store.badge(listing(repository="Genkano-x/genkano"), {"lea"}), "checked")

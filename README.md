@@ -56,6 +56,8 @@ Est sensible :
 
 Un relecteur ne relit ni sa propre demande, ni une extension qu'il maintient. Son accord vaut pour un seul commit : une demande qui change est à relire. Un refus bloque la demande tant qu'il n'est pas levé.
 
+Une version retirée est arrêtée dans les maisons qui l'ont installée, à leur lecture suivante du catalogue, une fois par jour. Il faut pour cela une version de Genkano plus récente que la 0.2.0.
+
 ## Relire
 
 Le commentaire des contrôles donne les raisons, les permissions et le lien vers ce qui a changé. Regarder surtout :

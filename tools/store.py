@@ -155,6 +155,24 @@ def needed(kind, author, reviewers, maintainers):
     return 2
 
 
+def withdraw(catalog, listed):
+    """Retire du catalogue les extensions sans fiche. Les maisons arrêtent leurs programmes déjà publiés."""
+    programs = catalog.setdefault("programs", {})
+    withdrawn = set(catalog.get("withdrawn", []))
+    for name in [name for name in programs if name not in listed]:
+        withdrawn |= set(programs.pop(name))
+    catalog["withdrawn"] = sorted(withdrawn)
+    catalog["extensions"] = [offer for offer in catalog["extensions"] if offer["manifest"]["id"] in listed]
+
+
+def record(catalog, name, offer):
+    """Retient ce programme publié. Accepté de nouveau, il n'est plus retiré."""
+    known = catalog["programs"].setdefault(name, [])
+    if offer["sha256"] not in known:
+        known.append(offer["sha256"])
+    catalog["withdrawn"] = [program for program in catalog["withdrawn"] if program != offer["sha256"]]
+
+
 def badge(listing, agreed):
     if listing["repository"].split("/")[0].lower() == ORGANIZATION:
         return "official"
@@ -460,8 +478,7 @@ def command_publish(name, folder, out):
     out.mkdir()
     with tempfile.TemporaryDirectory() as store:
         catalog = published(store)
-    # Une extension retirée n'a plus de fiche.
-    catalog["extensions"] = [o for o in catalog["extensions"] if accepted(o["manifest"]["id"])]
+    withdraw(catalog, {file.stem for file in (ROOT / "extensions").glob("*.json")})
     if name:
         listing = accepted(name)
         [program] = Path(folder).glob("*.wasm")
@@ -469,8 +486,11 @@ def command_publish(name, folder, out):
         old = Path(out, "catalog.json")
         old.write_text(json.dumps(catalog))
         subprocess.run(["publish-extensions", old, out, program], check=True)
-        catalog = json.loads(old.read_text())
-        latest_offer(catalog, name)["badge"] = badge(listing, agreed_for(name, listing))
+        # Genkano ne garde que les offres : le reste est à nous.
+        catalog["extensions"] = json.loads(old.read_text())["extensions"]
+        offer = latest_offer(catalog, name)
+        offer["badge"] = badge(listing, agreed_for(name, listing))
+        record(catalog, name, offer)
     Path(out, "catalog.json").write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n")
 
 
