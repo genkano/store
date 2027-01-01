@@ -1,8 +1,8 @@
 {
   "repository": "Genkano/genkano",
   "path": "extensions/eufy",
-  "version": "0.1.0",
-  "commit": "8641fc4617cce3413cda57be6b7a89839820c360",
+  "version": "0.2.1",
+  "commit": "fd6b5c6b8c2858097cb020afd5ad9481c777507a",
   "maintainers": [
     "vtalbot"
   ]
