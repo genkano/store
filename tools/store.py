@@ -35,6 +35,7 @@ SENSITIVE_RIGHTS = {
     "esphome": "les appareils ESPHome",
     "automation": "l'exécution des automatisations",
     "local": "des appareils du réseau de la maison",
+    "account": "un compte en ligne",
 }
 # Tout autre droit, donné par une version de Genkano plus récente que ce fichier, est sensible.
 ORDINARY_RIGHTS = {"read", "control", "history", "provide"}

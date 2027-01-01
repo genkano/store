@@ -1,8 +1,8 @@
 {
   "repository": "Genkano/genkano",
   "path": "extensions/zigbee",
-  "version": "0.1.3",
-  "commit": "4c0bde813362b961b904dfe417617b181e13d473",
+  "version": "0.1.4",
+  "commit": "ae7687f7c98f2e457a069cb026625ba91c2592ac",
   "maintainers": [
     "vtalbot"
   ]

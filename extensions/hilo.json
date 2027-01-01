@@ -1,0 +1,9 @@
+{
+  "repository": "Genkano/genkano",
+  "path": "extensions/hilo",
+  "version": "0.1.0",
+  "commit": "ae7687f7c98f2e457a069cb026625ba91c2592ac",
+  "maintainers": [
+    "vtalbot"
+  ]
+}
