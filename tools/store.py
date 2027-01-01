@@ -37,6 +37,7 @@ SENSITIVE_RIGHTS = {
     "local": "des appareils du réseau de la maison",
     "account": "un compte en ligne",
     "live": "l'image des caméras",
+    "bluetooth": "des appareils Bluetooth",
 }
 # Tout autre droit, donné par une version de Genkano plus récente que ce fichier, est sensible.
 ORDINARY_RIGHTS = {"read", "control", "history", "provide"}

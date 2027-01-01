@@ -1,0 +1,9 @@
+{
+  "repository": "Genkano/extensions",
+  "path": "extensions/jura",
+  "version": "0.1.0",
+  "commit": "10cd6da189f866ab1245731c85f8df113e855866",
+  "maintainers": [
+    "vtalbot"
+  ]
+}
