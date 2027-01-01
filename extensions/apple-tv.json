@@ -1,0 +1,9 @@
+{
+  "repository": "Genkano/genkano",
+  "path": "extensions/apple-tv",
+  "version": "0.1.0",
+  "commit": "afd4bc0a2f97f4f287208c3bbf68d526a1c12e0d",
+  "maintainers": [
+    "vtalbot"
+  ]
+}
