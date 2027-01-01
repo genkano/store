@@ -1,0 +1,9 @@
+{
+  "repository": "Genkano/genkano",
+  "path": "extensions/wyze",
+  "version": "0.1.0",
+  "commit": "8641fc4617cce3413cda57be6b7a89839820c360",
+  "maintainers": [
+    "vtalbot"
+  ]
+}
